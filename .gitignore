@@ -1,0 +1,4 @@
+data/trafico.xml
+data/bicis.xml
+__pycache__/
+*.pyc
