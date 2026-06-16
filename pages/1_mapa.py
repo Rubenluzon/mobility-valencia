@@ -6,28 +6,25 @@ import sys, os
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from utils.data_loader import load_trafico, load_bicis, load_zonas_verdes_con_coords
 
-st.set_page_config(page_title="Mapa Interactivo", page_icon="🗺️", layout="wide")
-st.title("🗺️ Mapa Interactivo de Movilidad Urbana — València")
-st.markdown("Datos en tiempo real del Ayuntamiento de València · Fuente: [opendata.vlci.valencia.es](https://opendata.vlci.valencia.es)")
+st.set_page_config(page_title="Interactive Map", page_icon="🗺️", layout="wide")
+st.title("🗺️ Interactive Urban Mobility Map — València")
+st.markdown("Real-time data from the City of València · Source: [opendata.vlci.valencia.es](https://opendata.vlci.valencia.es)")
 
-# ── Sidebar ─────────────────────────────────────────────────────────────────
-st.sidebar.header("Capas del mapa")
-mostrar_trafico = st.sidebar.checkbox("🚗 Intensidad de tráfico", value=True)
-mostrar_bicis   = st.sidebar.checkbox("🚴 Puntos de medida bici", value=True)
-mostrar_verde   = st.sidebar.checkbox("🌳 Jardines y espacios verdes", value=True)
+st.sidebar.header("Map layers")
+mostrar_trafico = st.sidebar.checkbox("🚗 Traffic intensity", value=True)
+mostrar_bicis   = st.sidebar.checkbox("🚴 Bike measurement points", value=True)
+mostrar_verde   = st.sidebar.checkbox("🌳 Gardens and green spaces", value=True)
 
-st.sidebar.header("Filtros tráfico")
-umbral = st.sidebar.slider("Mostrar puntos con intensidad > (vh/h)", 0, 2000, 0, step=50)
+st.sidebar.header("Filters")
+umbral = st.sidebar.slider("Show points with intensity > (veh/h)", 0, 2000, 0, step=50)
 
-# ── Cargar datos ─────────────────────────────────────────────────────────────
-with st.spinner("Cargando datos..."):
+with st.spinner("Loading data..."):
     df_trafico = load_trafico()
     df_bicis   = load_bicis()
-    df_verde = load_zonas_verdes_con_coords()
+    df_verde   = load_zonas_verdes_con_coords()
 
 df_trafico_f = df_trafico[df_trafico["ih"] >= umbral]
 
-# ── Mapa ─────────────────────────────────────────────────────────────────────
 m = folium.Map(location=[39.470, -0.376], zoom_start=13, tiles="CartoDB positron")
 
 if mostrar_trafico:
@@ -42,7 +39,7 @@ if mostrar_trafico:
             fill=True,
             fill_color=color,
             fill_opacity=0.8,
-            tooltip=f"🚗 Punto {row['idpm']}<br>Intensidad: {int(row['ih'])} vh/h"
+            tooltip=f"🚗 Point {row['idpm']}<br>Intensity: {int(row['ih'])} veh/h"
         ).add_to(m)
 
 if mostrar_bicis:
@@ -57,12 +54,14 @@ if mostrar_bicis:
             fill=True,
             fill_color=color,
             fill_opacity=0.8,
-            tooltip=f"🚴 Punto bici {row['idpm']}<br>Intensidad: {int(row['ih'])} bici/h"
+            tooltip=f"🚴 Bike point {row['idpm']}<br>Intensity: {int(row['ih'])} bikes/h"
         ).add_to(m)
 
 if mostrar_verde:
+    import hashlib
     for _, row in df_verde.iterrows():
-        if pd.isna(row.get("nombre", "")): continue
+        if pd.isna(row.get("nombre", "")):
+            continue
         folium.CircleMarker(
             location=[row["lat"], row["lon"]],
             radius=4,
@@ -70,27 +69,27 @@ if mostrar_verde:
             fill=True,
             fill_color="#27ae60",
             fill_opacity=0.6,
-            tooltip=f"🌳 {row['nombre']}<br>Barrio: {row.get('barrio','')}<br>Tipo: {row.get('tipologia','')}"
+            tooltip=f"🌳 {row['nombre']}<br>Neighbourhood: {row.get('barrio','')}<br>Type: {row.get('tipologia','')}"
         ).add_to(m)
 
 st.sidebar.markdown("---")
-st.sidebar.markdown("**Leyenda tráfico**")
-st.sidebar.markdown("🟢 Fluido · 🟡 Moderado · 🔴 Denso")
-st.sidebar.markdown("🔵 Puntos bici · 🟢 Zonas verdes")
+st.sidebar.markdown("**Traffic legend**")
+st.sidebar.markdown("🟢 Flowing · 🟡 Moderate · 🔴 Dense")
+st.sidebar.markdown("🔵 Bike points · 🟢 Green spaces")
 
 col1, col2 = st.columns([3, 1])
 with col1:
     st_folium(m, width=900, height=580)
 
 with col2:
-    st.markdown("### 📊 Resumen")
-    st.metric("Puntos tráfico", f"{len(df_trafico)}")
-    st.metric("Intensidad media", f"{df_trafico['ih'].mean():.0f} vh/h")
-    st.metric("Intensidad máxima", f"{df_trafico['ih'].max():.0f} vh/h")
-    st.metric("Puntos bici", f"{len(df_bicis)}")
-    st.metric("Jardines", f"{len(df_verde)}")
+    st.markdown("### 📊 Summary")
+    st.metric("Traffic points", f"{len(df_trafico)}")
+    st.metric("Average intensity", f"{df_trafico['ih'].mean():.0f} veh/h")
+    st.metric("Max intensity", f"{df_trafico['ih'].max():.0f} veh/h")
+    st.metric("Bike points", f"{len(df_bicis)}")
+    st.metric("Gardens", f"{len(df_verde)}")
     st.markdown("---")
-    st.markdown("### 🏆 Top 5 puntos con más tráfico")
+    st.markdown("### 🏆 Top 5 busiest points")
     top = df_trafico.nlargest(5, "ih")[["idpm", "ih"]]
     for _, r in top.iterrows():
-        st.markdown(f"**Punto {int(r['idpm'])}**: {int(r['ih'])} vh/h")
+        st.markdown(f"**Point {int(r['idpm'])}**: {int(r['ih'])} veh/h")

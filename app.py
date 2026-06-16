@@ -1,24 +1,24 @@
 import streamlit as st
 
 st.set_page_config(
-    page_title="Movilidad Urbana Valencia",
+    page_title="Urban Mobility Valencia",
     page_icon="🚦",
     layout="wide"
 )
 
-st.title("🚦 Dashboard de Movilidad Urbana — Valencia")
+st.title("🚦 Urban Mobility Dashboard — València")
 st.markdown("""
-Bienvenido al dashboard de movilidad urbana de Valencia.
-Usa el menú de la izquierda para navegar entre las secciones.
+Welcome to the Urban Mobility Dashboard of València.
+Use the left menu to navigate between sections.
 """)
 
 col1, col2, col3 = st.columns(3)
 
 with col1:
-    st.info("🗺️ **Mapa Interactivo**\n\nVisualiza tráfico, calidad del aire, zonas verdes y carriles bici por distrito.")
+    st.info("🗺️ **Interactive Map**\n\nVisualize traffic intensity, bike measurement points and green spaces across the city.")
 
 with col2:
-    st.info("📊 **Análisis Exploratorio**\n\nCorrelaciones entre tráfico y contaminación, rankings de distritos.")
+    st.info("📊 **Exploratory Analysis**\n\nTraffic distribution, bicycle usage patterns and green space analysis by neighbourhood.")
 
 with col3:
-    st.info("🔴 **Zonas de Riesgo**\n\nClustering de zonas según niveles de tráfico, contaminación y verde urbano.")
+    st.info("🔴 **Risk Zones**\n\nK-Means clustering of areas by urban risk level based on traffic intensity and proximity to green spaces.")
